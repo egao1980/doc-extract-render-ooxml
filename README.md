@@ -23,6 +23,7 @@
 | section attrs `(:state :hidden)` / `:very-hidden` | sheet state |
 | `header-p` cells | bold |
 | spans / merged regions | `<mergeCells>` |
+| column widths | longest line + 2 (wide CJK chars count 2), max 80; short and spanned columns keep the default |
 | metadata title, first author, language, dates | `docProps/core.xml` |
 
 Cell types come from the cell's text block attrs (the reader leaves the same ones):

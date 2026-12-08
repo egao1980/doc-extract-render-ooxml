@@ -185,3 +185,22 @@ line two" "General" nil)))
         (progn
           (ok (search "region" csv))
           (ok (search "North" csv))))))
+
+(deftest-parametrize text-widths
+    ((text width)
+     ("" 0) ("abc" 3) ("line one
+line two!" 9) ("日本語" 6) ("ｱ" 1) ("Ａ" 2))
+  (ok (= width (ooxml::text-width text))))
+
+(deftest-parametrize column-widths
+    ((chars width)
+     (0 nil) (6 nil) (7 9) (10 12) (200 80))
+  (ok (eql width (ooxml::column-width chars))))
+
+(deftest xlsx-column-widths
+  (let ((sheet (package-part (render:render-document (sample-workbook) :xlsx)
+                             "xl/worksheets/sheet1.xml")))
+    (testing "fit to the longest line; short and spanned columns keep the default"
+      (ok (search "<cols><col min=\"1\" max=\"1\" width=\"12\" customWidth=\"1\"/><col min=\"3\" max=\"3\" width=\"12\" customWidth=\"1\"/><col min=\"4\" max=\"4\" width=\"21\" customWidth=\"1\"/></cols>"
+                  sheet))
+      (ok (< (search "<cols>" sheet) (search "<sheetData>" sheet))))))
