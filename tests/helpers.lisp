@@ -140,9 +140,9 @@ line two")))
    \"txt\"), or NIL when LibreOffice is not installed."
   (let ((soffice (soffice-path)))
     (when soffice
-      (let* ((dir (uiop:ensure-directory-pathname
-                   (uiop:tmpize-pathname (merge-pathnames "ooxml-soffice"
-                                                          (uiop:temporary-directory)))))
+      (let* ((dir (merge-pathnames (format nil "ooxml-soffice-~36r-~36r/" (get-universal-time)
+                                         (random (expt 36 8) (make-random-state t)))
+                                 (uiop:temporary-directory)))
              (in (merge-pathnames (format nil "in.~a" type) dir)))
         (ensure-directories-exist dir)
         (unwind-protect
