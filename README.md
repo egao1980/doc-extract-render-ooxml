@@ -40,6 +40,22 @@ Cell types come from the cell's text block attrs (the reader leaves the same one
 
 `:date1904 t` writes the 1904 date system. No table → one empty `Sheet1`.
 
+## DOCX
+
+| Model | Document |
+|-------|----------|
+| section | `heading N` paragraph (N = level, 1–9), then its children |
+| text block | paragraph; kind `:title` / `:quote` / `:caption` → Title / Quote / caption style |
+| annotations | `:strong` bold, `:emphasis` italic, `:strike`, `:code` Courier New, `:link` → `w:hyperlink` |
+| list block | `List Bullet` / `List Number` paragraphs (`List Number 2`… when nested), numbered through `word/numbering.xml`; ordered lists restart at 1 |
+| code block | `Code` paragraph, lines as `w:br` |
+| key-value | bold key, `: `, value |
+| table block | `w:tbl` (Table Grid): `gridSpan` / `vMerge` for spans, all-header rows repeat (`w:tblHeader`) |
+| `:furniture` blocks with `(:role :page-header)` / `(:role :page-footer)` | `header1.xml` / `footer1.xml` |
+| metadata | `docProps/core.xml` |
+
+Images, footnotes and endnotes are not written yet.
+
 ## Illegal characters
 
 XML 1.0 cannot hold most C0 controls. `*illegal-xml-characters*` `:drop` (default) leaves them out; `:error` signals `illegal-xml-character` (a `render-error`) with `continue` (drop) and `use-value` (replacement string) restarts.
