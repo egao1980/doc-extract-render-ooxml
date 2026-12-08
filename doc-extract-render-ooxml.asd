@@ -1,0 +1,29 @@
+(defsystem "doc-extract-render-ooxml"
+  :version "0.1.0"
+  :description "XLSX and DOCX render for extracted-document (doc-extract-render backend)"
+  :author "egao1980"
+  :license "MIT"
+  :depends-on ((:version "doc-extract-render" "0.1.2")
+               ;; reader for parse-document :xlsx / :docx (round trip)
+               (:version "doc-extract-protocol" "0.5.2")
+               ;; parts built as xml-protocol nodes, written by the native backend
+               (:version "xml-protocol" "0.1.0") (:version "xml-backend-native" "0.1.1")
+               ;; OPC package = stored zip (write-archive-bytes)
+               (:version "compression-protocol" "0.5.1")
+               ;; ISO dates → Excel serials
+               (:version "datetime-protocol" "0.4.0"))
+  :serial t
+  :pathname "src"
+  :components ((:file "package"))
+  :in-order-to ((test-op (test-op "doc-extract-render-ooxml/tests"))))
+
+(defsystem "doc-extract-render-ooxml/tests"
+  :depends-on ("doc-extract-render-ooxml" "rove"
+               ;; optional LibreOffice check
+               "process-protocol" "process-backend-uiop")
+  :pathname "tests"
+  :serial t
+  :components ((:file "package"))
+  :perform (test-op (o c)
+             (unless (symbol-call :rove :run c)
+               (error "tests failed for ~A" (component-name c)))))
