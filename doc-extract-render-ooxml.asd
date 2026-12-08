@@ -14,7 +14,9 @@
                (:version "datetime-protocol" "0.4.0"))
   :serial t
   :pathname "src"
-  :components ((:file "package"))
+  :components ((:file "package")
+               (:file "opc")
+               (:file "xlsx"))
   :in-order-to ((test-op (test-op "doc-extract-render-ooxml/tests"))))
 
 (defsystem "doc-extract-render-ooxml/tests"
@@ -23,7 +25,9 @@
                "process-protocol" "process-backend-uiop")
   :pathname "tests"
   :serial t
-  :components ((:file "package"))
+  :components ((:file "package")
+               (:file "helpers")
+               (:file "xlsx-test"))
   :perform (test-op (o c)
              (unless (symbol-call :rove :run c)
                (error "tests failed for ~A" (component-name c)))))
