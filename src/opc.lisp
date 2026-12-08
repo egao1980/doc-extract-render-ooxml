@@ -127,6 +127,10 @@
             (date "dcterms:created" created)
             (date "dcterms:modified" modified)))))))
 
+(defvar *package-date* (encode-universal-time 0 0 0 1 1 1980 0)
+  "Date of every zip entry, a universal time read as UTC. Fixed (default
+   1980-01-01 00:00) so the same document gives the same bytes.")
+
 (defun write-package (doc main-part main-type main-rels parts)
   "Zip octets of an OPC package: MAIN-PART (name . octets) of content type
    MAIN-TYPE, related from the package root; MAIN-RELS (its _rels part, or
@@ -153,7 +157,8 @@
                    (and main-rels (list (list main-rels-name main-rels)))
                    (loop for (name nil octets) in parts collect (list name octets))
                    (and core (list (list "docProps/core.xml" core))))))
-    (compression-protocol:write-archive-bytes entries :format :zip)))
+    (compression-protocol:write-archive-bytes entries :format :zip :method :deflate
+                                                      :date *package-date*)))
 
 (defun emit-octets (octets stream)
   "OCTETS written to STREAM (returned), or OCTETS when STREAM is NIL."

@@ -4,6 +4,7 @@
   (:export #:illegal-xml-character
            #:illegal-xml-character-char
            #:*illegal-xml-characters*
+           #:*package-date*
 
            #:excel-serial
            #:sheet-name))

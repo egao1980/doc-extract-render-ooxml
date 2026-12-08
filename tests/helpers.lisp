@@ -160,3 +160,23 @@ line two")))
                      (uiop:read-file-string result :external-format :utf-8)
                      "")))
           (uiop:delete-directory-tree dir :validate t :if-does-not-exist :ignore))))))
+
+;;; Package entries
+
+(defun package-entries (octets)
+  "((name method date) …) of the zip OCTETS."
+  (let ((archive (compression-protocol:open-archive octets :format :zip)))
+    (unwind-protect
+         (mapcar (lambda (e)
+                   (list (compression-protocol:archive-entry-name e)
+                         (compression-protocol:archive-entry-method e)
+                         (compression-protocol:archive-entry-date e)))
+                 (compression-protocol:archive-entries archive))
+      (compression-protocol:close-archive archive))))
+
+(defun package-part (octets name)
+  "Part NAME of the zip OCTETS, one char per octet (enough to look for ASCII markup)."
+  (let ((archive (compression-protocol:open-archive octets :format :zip)))
+    (unwind-protect
+         (map 'string #'code-char (compression-protocol:read-entry archive name))
+      (compression-protocol:close-archive archive))))

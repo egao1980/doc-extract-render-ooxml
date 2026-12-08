@@ -3,7 +3,7 @@
 `:xlsx` and `:docx` methods for [`doc-extract-render`](https://github.com/egao1980/doc-extract-render): write an `extracted-document` as Office Open XML.
 
 - Parts are [`xml-protocol`](https://github.com/egao1980/xml-protocol) nodes (native backend).
-- The package is a zip from [`compression-protocol`](https://github.com/egao1980/compression-protocol) (`write-archive-bytes`, stored entries).
+- The package is a zip from [`compression-protocol`](https://github.com/egao1980/compression-protocol) (`write-archive-bytes`, deflated entries, fixed date `*package-date*` so output is byte-stable).
 - `parse-document` `:xlsx` / `:docx` reads back with the `doc-extract-protocol` reader.
 
 ```lisp
