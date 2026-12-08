@@ -1,5 +1,5 @@
 (defsystem "doc-extract-render-ooxml"
-  :version "0.2.0"
+  :version "0.3.0"
   :description "XLSX and DOCX render for extracted-document (doc-extract-render backend)"
   :author "egao1980"
   :license "MIT"
@@ -8,8 +8,8 @@
                (:version "doc-extract-protocol" "0.5.2")
                ;; parts built as xml-protocol nodes, written by the native backend
                (:version "xml-protocol" "0.1.0") (:version "xml-backend-native" "0.1.1")
-               ;; OPC package = stored zip (write-archive-bytes)
-               (:version "compression-protocol" "0.5.1")
+               ;; OPC package = deflated zip (write-archive-bytes :method :deflate)
+               (:version "compression-protocol" "0.10.0")
                ;; ISO dates → Excel serials
                (:version "datetime-protocol" "0.4.0"))
   :serial t
@@ -21,7 +21,7 @@
   :in-order-to ((test-op (test-op "doc-extract-render-ooxml/tests"))))
 
 (defsystem "doc-extract-render-ooxml/tests"
-  :depends-on ("doc-extract-render-ooxml" "rove"
+  :depends-on ("doc-extract-render-ooxml" "rove" "compression-protocol"
                ;; optional LibreOffice check
                "process-protocol" "process-backend-uiop")
   :pathname "tests"

@@ -195,3 +195,14 @@ next line" nil)
         (progn
           (ok (search "Introduction" txt))
           (ok (search "R&D <end>" txt))))))
+
+(deftest package-deflated-fixed-date
+  (dolist (format '(:xlsx :docx))
+    (let ((doc (if (eq format :xlsx) (sample-workbook) (sample-document))))
+      (testing (format nil "~(~a~)" format)
+        (let ((entries (package-entries (render:render-document doc format))))
+          (ok (every (lambda (e) (eql 8 (second e))) entries))
+          (ok (every (lambda (e) (eql ooxml:*package-date* (third e))) entries)))
+        (let ((ooxml:*package-date* (encode-universal-time 0 0 12 1 6 2024 0)))
+          (ok (every (lambda (e) (eql ooxml:*package-date* (third e)))
+                     (package-entries (render:render-document doc format)))))))))

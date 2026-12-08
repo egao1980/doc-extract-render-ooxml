@@ -3,7 +3,7 @@
 `:xlsx` and `:docx` methods for [`doc-extract-render`](https://github.com/egao1980/doc-extract-render): write an `extracted-document` as Office Open XML.
 
 - Parts are [`xml-protocol`](https://github.com/egao1980/xml-protocol) nodes (native backend).
-- The package is a zip from [`compression-protocol`](https://github.com/egao1980/compression-protocol) (`write-archive-bytes`, stored entries).
+- The package is a zip from [`compression-protocol`](https://github.com/egao1980/compression-protocol) (`write-archive-bytes`, deflated entries, fixed date `*package-date*` so output is byte-stable).
 - `parse-document` `:xlsx` / `:docx` reads back with the `doc-extract-protocol` reader.
 
 ```lisp
@@ -23,6 +23,7 @@
 | section attrs `(:state :hidden)` / `:very-hidden` | sheet state |
 | `header-p` cells | bold |
 | spans / merged regions | `<mergeCells>` |
+| column widths | longest line + 2 (wide CJK chars count 2), max 80; short and spanned columns keep the default |
 | metadata title, first author, language, dates | `docProps/core.xml` |
 
 Cell types come from the cell's text block attrs (the reader leaves the same ones):

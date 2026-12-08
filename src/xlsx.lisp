@@ -260,11 +260,50 @@
 (defun %t-element (text)
   (x "t" (list "xml:space" (and (%preserve-p text) "preserve")) text))
 
+;;; Column widths
+
+(defparameter +default-column-width+ 8.43
+  "Excel's default column width (characters of the default font).")
+
+(defparameter +max-column-width+ 80
+  "Widest column written from text length; longer text wraps or spills.")
+
+(defun %wide-char-p (c)
+  "C takes two columns (East Asian wide / fullwidth, roughly)."
+  (let ((code (char-code c)))
+    (or (<= #x1100 code #x115F) (<= #x2E80 code #xA4CF) (<= #xAC00 code #xD7A3)
+        (<= #xF900 code #xFAFF) (<= #xFE30 code #xFE4F) (<= #xFF00 code #xFF60)
+        (<= #xFFE0 code #xFFE6) (<= #x20000 code #x3FFFD))))
+
+(defun text-width (text)
+  "Width of TEXT's longest line in characters (wide characters count 2)."
+  (loop with best = 0 and n = 0
+        for c across text
+        do (if (char= c #\Newline)
+               (setf best (max best n) n 0)
+               (incf n (if (%wide-char-p c) 2 1)))
+        finally (return (max best n))))
+
+(defun column-width (chars)
+  "Column width for text CHARS wide, or NIL when the default fits: CHARS
+   plus 2 for padding, at most +MAX-COLUMN-WIDTH+."
+  (let ((w (min +max-column-width+ (+ chars 2))))
+    (and (> w +default-column-width+) w)))
+
+(defun %cols-element (widths)
+  "<cols> of WIDTHS (column → text width), NIL when every column fits."
+  (let ((cols (loop for c in (sort (loop for k being the hash-keys of widths collect k) #'<)
+                    for w = (column-width (gethash c widths))
+                    when w collect (x "col" (list "min" (1+ c) "max" (1+ c)
+                                                  "width" w "customWidth" 1)))))
+    (and cols (apply #'x "cols" nil cols))))
+
 (defun %sheet-part (table styles strings date1904)
   "Worksheet octets of TABLE (NIL = empty). STRINGS: shared-string table
    (hash text → index, plus fill pointer vector)."
   (let ((rows (make-hash-table))
-        (max-row -1) (max-col -1))
+        (max-row -1) (max-col -1)
+        (widths (make-hash-table)))
     (when table
       (dolist (cell (doc-extract-protocol:table-block-cells table))
         (push cell (gethash (doc-extract-protocol:table-cell-row cell) rows))))
@@ -279,6 +318,10 @@
                                            (cell-value cell :date1904 date1904)
                                          (when (or kind header)
                                            (setf max-row (max max-row r) max-col (max max-col c))
+                                           (when (= 1 (doc-extract-protocol:table-cell-col-span cell))
+                                             (setf (gethash c widths)
+                                                   (max (gethash c widths 0)
+                                                        (text-width (%cell-text cell)))))
                                            (let ((s (%style-index styles code header))
                                                  (ref (cell-reference r c)))
                                              (list
@@ -310,6 +353,7 @@
           (x "dimension" (list "ref" (if (minusp max-row)
                                          "A1"
                                          (format nil "A1:~a" (cell-reference max-row max-col)))))
+          (%cols-element widths)
           (apply #'x "sheetData" nil row-elements)
           (and merged (apply #'x "mergeCells" (list "count" (length merged)) merged)))))))
 
