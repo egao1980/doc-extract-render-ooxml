@@ -1,5 +1,5 @@
 (defsystem "doc-extract-render-ooxml"
-  :version "0.1.0"
+  :version "0.2.0"
   :description "XLSX and DOCX render for extracted-document (doc-extract-render backend)"
   :author "egao1980"
   :license "MIT"
@@ -16,7 +16,8 @@
   :pathname "src"
   :components ((:file "package")
                (:file "opc")
-               (:file "xlsx"))
+               (:file "xlsx")
+               (:file "docx"))
   :in-order-to ((test-op (test-op "doc-extract-render-ooxml/tests"))))
 
 (defsystem "doc-extract-render-ooxml/tests"
@@ -27,7 +28,8 @@
   :serial t
   :components ((:file "package")
                (:file "helpers")
-               (:file "xlsx-test"))
+               (:file "xlsx-test")
+               (:file "docx-test"))
   :perform (test-op (o c)
              (unless (symbol-call :rove :run c)
                (error "tests failed for ~A" (component-name c)))))
