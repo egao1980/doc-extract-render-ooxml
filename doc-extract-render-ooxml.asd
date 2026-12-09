@@ -1,7 +1,7 @@
 (defsystem "doc-extract-render-ooxml"
   :version "0.4.0"
   :description "XLSX and DOCX render for extracted-document (doc-extract-render backend)"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "doc-extract-render" "0.1.2")
                ;; reader for parse-document :xlsx / :docx (round trip)
