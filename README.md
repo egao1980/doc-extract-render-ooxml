@@ -55,7 +55,7 @@ Cell types come from the cell's text block attrs (the reader leaves the same one
 | `:furniture` blocks with `(:role :page-header)` / `(:role :page-footer)` | `header1.xml` / `footer1.xml`, each with its own relationships for annotated links |
 | metadata | `docProps/core.xml` |
 
-Images, footnotes and endnotes are not written yet.
+Image blocks embed PNG, JPEG, GIF and BMP bytes as inline pictures, sized at 96 DPI. The image description carries the alt text. A block with missing bytes or an unrecognized header renders its alt text when available. Footnotes and endnotes are pending.
 
 ## Illegal characters
 
