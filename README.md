@@ -52,7 +52,7 @@ Cell types come from the cell's text block attrs (the reader leaves the same one
 | code block | `Code` paragraph, lines as `w:br` |
 | key-value | bold key, `: `, value |
 | table block | `w:tbl` (Table Grid): `gridSpan` / `vMerge` for spans, all-header rows repeat (`w:tblHeader`) |
-| `:furniture` blocks with `(:role :page-header)` / `(:role :page-footer)` | `header1.xml` / `footer1.xml` |
+| `:furniture` blocks with `(:role :page-header)` / `(:role :page-footer)` | `header1.xml` / `footer1.xml`, each with its own relationships for annotated links |
 | metadata | `docProps/core.xml` |
 
 Images, footnotes and endnotes are not written yet.
