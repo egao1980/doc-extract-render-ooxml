@@ -33,8 +33,6 @@
 
 (defvar *rels* nil "(id type target external-p), newest first.")
 (defvar *nums* nil "(num-id . ordered-p), newest first.")
-(defvar *links* t "NIL in headers and footers (no rels part of their own): links are plain runs.")
-
 (defun %add-rel (type target &optional external)
   (let ((id (format nil "rId~d" (1+ (length *rels*)))))
     (push (list id type target external) *rels*)
@@ -108,7 +106,7 @@
                                                 (>= (doc-extract-protocol:annotation-span-end s) b)))
                                spans))
                       (target (let ((l (some (lambda (s) (%span s :link)) active)))
-                                (and l *links* (slot-boundp l 'doc-extract-protocol::target)
+                                (and l (slot-boundp l 'doc-extract-protocol::target)
                                      (doc-extract-protocol:annotation-span-target l))))
                       (run (%run (subseq text a b)
                                  :bold (some (lambda (s) (%span s :strong)) active)
@@ -366,12 +364,17 @@
                                        (list (x "w:lvlOverride" (list "w:ilvl" 0)
                                                 (x "w:startOverride" (list "w:val" 1))))))))))))
 
-(defun %header-footer-xml (root blocks)
-  (let* ((*links* nil)
-         (els (loop for b in blocks nconc (block-elements b))))
-    (xml-part
-     (apply #'x root (list "xmlns:w" +ns-w+ "xmlns:r" +ns-r+)
-            (or els (list (%paragraph nil nil)))))))
+(defun %header-footer-parts (root name type blocks)
+  "Return the word part and, when needed, its own hyperlink relationships."
+  (when blocks
+    (let* ((*rels* nil)
+           (elements (loop for block in blocks nconc (block-elements block)))
+           (xml (xml-part (apply #'x root (list "xmlns:w" +ns-w+ "xmlns:r" +ns-r+)
+                                 (or elements (list (%paragraph nil nil)))))))
+      (cons (list (concatenate 'string "word/" name) type xml)
+            (when *rels*
+              (list (list (format nil "word/_rels/~a.rels" name) +ct-rels+
+                          (rels-part (reverse *rels*)))))))))
 
 (defun render-docx (doc)
   "DOCX octets of DOC."
@@ -386,10 +389,10 @@
                                  blocks))
          (styles-id (%add-rel "styles" "styles.xml"))
          (body (loop for b in body-blocks nconc (block-elements b)))
-         (header-part (and headers (%header-footer-xml "w:hdr" headers)))
-         (footer-part (and footers (%header-footer-xml "w:ftr" footers)))
-         (header-id (and header-part (%add-rel "header" "header1.xml")))
-         (footer-id (and footer-part (%add-rel "footer" "footer1.xml")))
+         (header-parts (%header-footer-parts "w:hdr" "header1.xml" +ct-header+ headers))
+         (footer-parts (%header-footer-parts "w:ftr" "footer1.xml" +ct-footer+ footers))
+         (header-id (and header-parts (%add-rel "header" "header1.xml")))
+         (footer-id (and footer-parts (%add-rel "footer" "footer1.xml")))
          (numbering-id (and *nums* (%add-rel "numbering" "numbering.xml")))
          (document
            (xml-part
@@ -412,8 +415,7 @@
                    (append (list (list "word/styles.xml" +ct-wml-styles+ (%styles-xml)))
                            (and *nums* (list (list "word/numbering.xml" +ct-numbering+
                                                    (%numbering-xml))))
-                           (and header-part (list (list "word/header1.xml" +ct-header+ header-part)))
-                           (and footer-part (list (list "word/footer1.xml" +ct-footer+ footer-part)))))))
+                           header-parts footer-parts))))
 
 (defmethod doc-extract-render:render-document
     (doc (format (eql :docx)) &key stream &allow-other-keys)

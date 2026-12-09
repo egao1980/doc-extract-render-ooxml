@@ -206,3 +206,26 @@ next line" nil)
         (let ((ooxml:*package-date* (encode-universal-time 0 0 12 1 6 2024 0)))
           (ok (every (lambda (e) (eql ooxml:*package-date* (third e)))
                      (package-entries (render:render-document doc format)))))))))
+
+(deftest docx-part-local-hyperlinks
+  (flet ((linked (role target)
+           (dx:make-text-block :text "link" :annotations (list (span 0 4 :link target))
+                               :layer (if role :furniture :body) :attrs (list :role role))))
+    (let* ((doc (dx:make-extracted-document
+                 :blocks (list (linked :page-header "https://example.org/header")
+                               (linked nil "https://example.org/body")
+                               (linked :page-footer "https://example.org/footer"))))
+           (bytes (render:render-document doc :docx)))
+      (loop for (name target) in '(("document" "body") ("header1" "header") ("footer1" "footer"))
+            for xml = (stack-xml:decode (package-part bytes (format nil "word/~a.xml" name)))
+            for rels = (stack-xml:document-root-element
+                        (stack-xml:decode (package-part bytes (format nil "word/_rels/~a.xml.rels" name))))
+            for links = (stack-xml:xpath-select "//w:hyperlink" xml :namespaces (list (cons "w" ooxml::+ns-w+)))
+            for id = (and links (stack-xml:xml-attr (first links) "r:id"))
+            for rel = (find id (stack-xml:xml-children-named rels "Relationship")
+                            :test #'equal :key (lambda (r) (stack-xml:xml-attr r "Id")))
+            do (ok (= 1 (length links)))
+               (ok (and rel
+                        (equal (concatenate 'string ooxml::+rel-base+ "hyperlink") (stack-xml:xml-attr rel "Type"))
+                        (equal "External" (stack-xml:xml-attr rel "TargetMode"))
+                        (equal (format nil "https://example.org/~a" target) (stack-xml:xml-attr rel "Target"))))))))
