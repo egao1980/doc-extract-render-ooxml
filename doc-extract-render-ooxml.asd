@@ -1,5 +1,5 @@
 (defsystem "doc-extract-render-ooxml"
-  :version "0.3.1"
+  :version "0.4.0"
   :description "XLSX and DOCX render for extracted-document (doc-extract-render backend)"
   :author "egao1980"
   :license "MIT"
@@ -11,6 +11,7 @@
                ;; OPC package = deflated zip (write-archive-bytes :method :deflate)
                (:version "compression-protocol" "0.10.0")
                ;; ISO dates → Excel serials
+               (:version "image-protocol" "0.3.2")
                (:version "datetime-protocol" "0.4.0"))
   :serial t
   :pathname "src"

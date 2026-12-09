@@ -33,6 +33,8 @@
 
 (defvar *rels* nil "(id type target external-p), newest first.")
 (defvar *nums* nil "(num-id . ordered-p), newest first.")
+
+(defvar *media-parts* nil "Image parts for the whole package, newest first.")
 (defun %add-rel (type target &optional external)
   (let ((id (format nil "rId~d" (1+ (length *rels*)))))
     (push (list id type target external) *rels*)
@@ -248,6 +250,50 @@
                                                          (%paragraph nil nil))
                                                  (incf c)))))))))))))
 
+(defun %picture-run (id name rel alt cx cy)
+  (let ((picture-ns "http://schemas.openxmlformats.org/drawingml/2006/picture"))
+    (x "w:r" nil
+       (x "w:drawing" nil
+          (x "wp:inline" (list "xmlns:wp" "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing")
+             (x "wp:extent" (list "cx" cx "cy" cy))
+             (x "wp:docPr" (list "id" id "name" name "descr" alt))
+             (x "a:graphic" (list "xmlns:a" "http://schemas.openxmlformats.org/drawingml/2006/main")
+                (x "a:graphicData" (list "uri" picture-ns)
+                   (x "pic:pic" (list "xmlns:pic" picture-ns)
+                      (x "pic:nvPicPr" nil
+                         (x "pic:cNvPr" (list "id" 0 "name" name))
+                         (x "pic:cNvPicPr" nil))
+                      (x "pic:blipFill" nil
+                         (x "a:blip" (list "r:embed" rel))
+                         (x "a:stretch" nil (x "a:fillRect" nil)))
+                      (x "pic:spPr" nil
+                         (x "a:xfrm" nil
+                            (x "a:off" (list "x" 0 "y" 0))
+                            (x "a:ext" (list "cx" cx "cy" cy)))
+                         (x "a:prstGeom" (list "prst" "rect") (x "a:avLst" nil)))))))))))
+
+(defun %image-elements (block)
+  (let* ((data (and (slot-boundp block 'doc-extract-protocol::octets)
+                    (doc-extract-protocol:image-block-octets block)))
+         (octets (typecase data
+                   ((vector (unsigned-byte 8)) data)
+                   (sequence (when (every (lambda (b) (typep b '(unsigned-byte 8))) data)
+                               (coerce data '(simple-array (unsigned-byte 8) (*)))))))
+         (alt (and (slot-boundp block 'doc-extract-protocol::alt)
+                   (doc-extract-protocol:image-block-alt block)))
+         (format (and octets (image-protocol:sniff-format octets))))
+    (multiple-value-bind (width height) (image-protocol:peek-dimensions format octets)
+      (cond ((and width height (plusp width) (plusp height))
+             (let* ((id (1+ (length *media-parts*)))
+                    (name (format nil "image~d.~(~a~)" id format))
+                    (target (concatenate 'string "media/" name))
+                    (rel (%add-rel "image" target)))
+               (push (list (concatenate 'string "word/" target)
+                           (format nil "image/~(~a~)" format) octets) *media-parts*)
+               ;; One CSS pixel at 96 DPI occupies 9525 English Metric Units.
+               (list (%paragraph nil (list (%picture-run id name rel alt (* width 9525) (* height 9525)))))))
+            ((plusp (length alt)) (list (%paragraph nil (list (%run alt)))))))))
+
 (defun block-elements (block)
   "WordprocessingML body elements of BLOCK."
   (typecase block
@@ -273,6 +319,7 @@
                                      (list (and (plusp (length k)) (%run k :bold t))
                                            (and (plusp (length k)) (plusp (length v)) (%run ": "))
                                            (and (plusp (length v)) (%run v))))))))
+    (doc-extract-protocol:image-block (%image-elements block))
     (doc-extract-protocol:table-block (list (%table-element block)))
     (t '())))
 
@@ -365,7 +412,7 @@
                                                 (x "w:startOverride" (list "w:val" 1))))))))))))
 
 (defun %header-footer-parts (root name type blocks)
-  "Return the word part and, when needed, its own hyperlink relationships."
+  "Return the word part and, when needed, its own relationships."
   (when blocks
     (let* ((*rels* nil)
            (elements (loop for block in blocks nconc (block-elements block)))
@@ -381,6 +428,7 @@
   (let* ((*format* :docx)
          (*rels* '())
          (*nums* '())
+         (*media-parts* nil)
          (blocks (doc-extract-protocol:extracted-document-blocks doc))
          (body-blocks (remove-if-not #'%body-p blocks))
          (headers (remove-if-not (lambda (b) (and (not (%body-p b)) (eq (%role b) :page-header)))
@@ -415,7 +463,7 @@
                    (append (list (list "word/styles.xml" +ct-wml-styles+ (%styles-xml)))
                            (and *nums* (list (list "word/numbering.xml" +ct-numbering+
                                                    (%numbering-xml))))
-                           header-parts footer-parts))))
+                           header-parts footer-parts (nreverse *media-parts*)))))
 
 (defmethod doc-extract-render:render-document
     (doc (format (eql :docx)) &key stream &allow-other-keys)
