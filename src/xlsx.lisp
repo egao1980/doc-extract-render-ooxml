@@ -125,9 +125,10 @@
       (:string (values :string text nil))
       (:boolean (values :boolean (if (and value (not (equal value "FALSE"))) "1" "0") nil))
       (:number
-       (if (realp value)
-           (values :number (%number-text value) code)
-           (values :string text nil)))
+       ;; A General number keeps its text when that is a plain number ("-1.5e3").
+       (cond ((and (null code) (%plain-number-p text)) (values :number text nil))
+             ((realp value) (values :number (%number-text value) code))
+             (t (values :string text nil))))
       ((:datetime :date :time :duration)
        (values :number
                (%serial-text (excel-serial value type :date1904 date1904))

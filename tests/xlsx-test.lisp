@@ -51,7 +51,7 @@
       (testing "strings and general numbers"
         (ok (equal "region" (cell-text tb 0 0)))
         (ok (equal "120" (cell-text tb 1 1)))
-        (ok (null (cell-attrs tb 1 1)))
+        (ok (equal '(:value-type :number :value 120) (cell-attrs tb 1 1)))
         (ok (equal "Süd – café" (cell-text tb 2 0)))
         (ok (equal "007" (cell-text tb 3 0)))
         (ok (equal "123" (cell-text tb 3 1)))
