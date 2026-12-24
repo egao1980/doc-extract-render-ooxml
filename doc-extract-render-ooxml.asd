@@ -22,7 +22,7 @@
   :in-order-to ((test-op (test-op "doc-extract-render-ooxml/tests"))))
 
 (defsystem "doc-extract-render-ooxml/tests"
-  :depends-on ("doc-extract-render-ooxml" "rove" "compression-protocol"
+  :depends-on ("doc-extract-render-ooxml" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2") "compression-protocol"
                ;; optional LibreOffice check
                "process-protocol" "process-backend-uiop")
   :pathname "tests"
