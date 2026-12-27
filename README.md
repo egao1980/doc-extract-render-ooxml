@@ -30,14 +30,14 @@ Cell types come from the cell's text block attrs (the reader leaves the same one
 
 | attrs | Cell |
 |-------|------|
+| `(:value-type :number :value 120)` | General number |
 | `(:value-type :number :value 0.125 :number-format "0.0%")` | number + format |
 | `(:value-type :datetime :value "2025-11-30T14:05:09")` | date serial, `yyyy-mm-dd h:mm:ss` unless `:number-format` |
 | `(:value-type :date :value "2025-11-30")` | date serial, `yyyy-mm-dd` |
 | `(:value-type :time :value "14:30:00")` | time fraction, `h:mm:ss` |
 | `(:value-type :duration :value 5400)` | seconds → `[h]:mm:ss` |
 | `(:value-type :boolean :value t)` | boolean |
-| `(:value-type :string)` | always a string |
-| no attrs | General number when the text is a plain decimal (`120`, `-1.5e3`; not `007`, max 15 digits), else a string |
+| none, or any other | string, also when the text reads as a number (`"120"`) |
 
 `:date1904 t` writes the 1904 date system. No table → one empty `Sheet1`.
 

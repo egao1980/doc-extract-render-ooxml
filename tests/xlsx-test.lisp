@@ -88,6 +88,26 @@ line two" (cell-text tb 6 0))))
       (ok (equal (dx:document-text once :layer :all)
                  (dx:document-text twice :layer :all))))))
 
+;;; #9: the attrs decide the cell type, the text never does.
+(deftest xlsx-types-from-attrs
+  (let* ((doc (dx:make-extracted-document
+               :blocks (list (table 1 5 (list (cell 0 0 "120")
+                                              (cell 0 1 (tx "120" :value-type :number :value 120))
+                                              (cell 0 2 "TRUE")
+                                              (cell 0 3 (tx "FALSE" :value-type :boolean :value nil))
+                                              (cell 0 4 "-1.5e3"))))))
+         (octets (render:render-document doc :xlsx))
+         (once (first-table (first (doc-sections (reread octets :xlsx)))))
+         (twice (first-table (first (doc-sections
+                                     (reread (render:render-document (reread octets :xlsx) :xlsx)
+                                             :xlsx))))))
+    (dolist (tb (list once twice))
+      (ok (equal '("120" "120" "TRUE" "FALSE" "-1.5e3")
+                 (loop for c below 5 collect (cell-text tb 0 c))))
+      (ok (equal '(nil (:value-type :number :value 120) nil (:value-type :boolean :value nil) nil)
+                 (loop for c below 5 collect (cell-attrs tb 0 c)))
+          "text without attrs stays a string"))))
+
 (deftest xlsx-date1904
   (let* ((doc (dx:make-extracted-document
                :blocks (list (table 1 1 (list (cell 0 0 (tx "2025-11-30" :value-type :date
