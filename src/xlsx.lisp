@@ -3,15 +3,14 @@
 ;;; XLSX (SpreadsheetML) writer: each table block is a worksheet.
 ;;; Cell types come from the cell's text block attrs, as the reader in
 ;;; doc-extract-protocol leaves them:
+;;;   (:value-type :number   :value 120)          ; General
 ;;;   (:value-type :number   :value 1234.5 :number-format "#,##0.00")
 ;;;   (:value-type :datetime :value "2025-11-30T14:05:09" :number-format "yyyy-mm-dd")
 ;;;   (:value-type :date     :value "2025-11-30")
 ;;;   (:value-type :time     :value "14:05:09")
 ;;;   (:value-type :duration :value 5400)        ; seconds
 ;;;   (:value-type :boolean  :value t)
-;;;   (:value-type :string)                      ; never a number
-;;; Without attrs, text that reads as a plain decimal number is a General
-;;; number (the reader gives General numbers no attrs), else a string.
+;;; Any other cell is a string, also when its text reads as a number (0.5.0, #9).
 
 (defparameter +ns-sml+ "http://schemas.openxmlformats.org/spreadsheetml/2006/main")
 (defparameter +ct-sheet-main+
@@ -133,9 +132,7 @@
        (values :number
                (%serial-text (excel-serial value type :date1904 date1904))
                (or code (cdr (assoc type +default-number-formats+)))))
-      (t (cond ((zerop (length text)) nil)
-               ((%plain-number-p text) (values :number text nil))
-               (t (values :string text nil)))))))
+      (t (unless (zerop (length text)) (values :string text nil))))))
 
 ;;; Sheets from the block tree
 

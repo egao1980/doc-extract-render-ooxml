@@ -1,5 +1,5 @@
 (defsystem "doc-extract-render-ooxml"
-  :version "0.4.1"
+  :version "0.5.0"
   :description "XLSX and DOCX render for extracted-document (doc-extract-render backend)"
   :author "Nikolai Matiushev"
   :license "MIT"

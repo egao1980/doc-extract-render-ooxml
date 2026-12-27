@@ -79,18 +79,18 @@
       (table 7 4
              (list (cell 0 0 "region" :header t) (cell 0 1 "q1" :header t)
                    (cell 0 2 "share" :header t) (cell 0 3 "booked" :header t)
-                   (cell 1 0 "North") (cell 1 1 "120")
+                   (cell 1 0 "North") (cell 1 1 (tx "120" :value-type :number :value 120))
                    (cell 1 2 (tx "12.5%" :value-type :number :value 0.125d0 :number-format "0.0%"))
                    (cell 1 3 (tx "2025-11-30" :value-type :datetime :value "2025-11-30T00:00:00"
                                               :number-format "yyyy-mm-dd"))
-                   (cell 2 0 "Süd – café") (cell 2 1 "98.25")
+                   (cell 2 0 "Süd – café") (cell 2 1 (tx "98.25" :value-type :number :value 98.25d0))
                    (cell 2 2 (tx "1,234.50" :value-type :number :value 1234.5d0 :number-format "#,##0.00"))
                    (cell 2 3 (tx "2025-12-01 14:05:09" :value-type :datetime
                                                        :value "2025-12-01T14:05:09"))
                    (cell 3 0 "007") (cell 3 1 (tx "123" :value-type :string))
                    (cell 3 2 (tx "TRUE" :value-type :boolean :value t))
                    (cell 3 3 (tx "14:30:00" :value-type :time :value "14:30:00"))
-                   (cell 4 0 "  padded ") (cell 4 1 "-1.5e3")
+                   (cell 4 0 "  padded ") (cell 4 1 (tx "-1.5e3" :value-type :number :value -1500))
                    (cell 4 2 (tx "1900-02-28" :value-type :date :value "1900-02-28"))
                    (cell 4 3 (tx "1:30:00" :value-type :duration :value 5400))
                    (cell 5 0 "merged across" :col-span 2)
@@ -102,7 +102,7 @@ line two")))
      :children (list (table 1 1 (list (cell 0 0 "R&D <only>")))))
     (dx:make-section-block
      :title "Q1/Q2: [draft]" :level 1
-     :children (list (table 1 2 (list (cell 0 0 "a") (cell 0 1 "1")))))
+     :children (list (table 1 2 (list (cell 0 0 "a") (cell 0 1 (tx "1" :value-type :number :value 1))))))
     (dx:make-section-block :title "Empty" :level 1))))
 
 (defun reread (octets format)
